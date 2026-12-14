@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10100f">
+<meta name="description" content="LIFE.OS — Personal Life and Academic Management">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>LIFE.OS — Personal Academic System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+:root{--bg:#10100f;--panel:#191917;--panel2:#22221f;--gold:#c5a66a;--cream:#eee9dc;--muted:#929087;--line:#30302b;--green:#91ae87;--red:#c77d70}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--cream);font-family:'DM Sans',sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:22px}
+.auth-card{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px}
+.logo{font-family:'Playfair Display',serif;font-size:34px;color:var(--gold);letter-spacing:2px}
+.logo-sub{font-size:9px;color:var(--muted);letter-spacing:2px;margin:5px 0 28px}
+h1{font-family:'Playfair Display',serif;font-size:clamp(28px,4vw,40px);font-weight:600;margin-bottom:9px}
+.gold{color:var(--gold)}
+.subtitle{font-size:12px;color:var(--muted);margin-bottom:25px;line-height:1.7}
+.field{margin-bottom:14px}
+label{display:block;color:var(--muted);font-size:10px;margin-bottom:7px}
+input,select,textarea{background:#242420;color:var(--cream);border:1px solid var(--line);border-radius:7px;padding:11px;font-size:12px;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--gold)}
+textarea{min-height:150px;resize:vertical;line-height:1.7}
+.primary{background:var(--gold);color:#171612;border:0;border-radius:7px;padding:12px 16px;font-size:11px;font-weight:700}
+.primary:hover{background:#dfc28a}
+.secondary{background:transparent;border:1px solid var(--line);color:var(--cream);border-radius:7px;padding:10px 13px;font-size:11px}
+.auth-switch{font-size:11px;color:var(--muted);margin-top:18px;text-align:center}
+.auth-switch button{background:none;border:0;color:var(--gold);font-size:11px}
+.message{font-size:11px;color:var(--red);margin:10px 0;line-height:1.5}
+.app{display:flex;min-height:100vh}
+.sidebar{width:235px;background:#151513;border-right:1px solid var(--line);padding:27px 16px;display:flex;flex-direction:column;flex-shrink:0}
+.sidebar .logo{font-size:27px}
+.nav-title{font-size:10px;color:#77756d;letter-spacing:2px;margin:30px 0 12px 10px}
+.nav-list{display:flex;flex-direction:column}
+.nav-btn{display:block;width:100%;background:none;border:0;color:#aaa99f;text-align:left;padding:12px;border-radius:8px;margin-bottom:4px;font-size:12px}
+.nav-btn:hover,.nav-btn.active{background:#292820;color:var(--gold)}
+.sidebar-bottom{margin-top:auto;padding-top:20px;border-top:1px solid var(--line);font-size:10px;color:var(--muted);line-height:1.8}
+main{flex:1;padding:35px 5%;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:35px}
+.date{font-size:12px;color:var(--muted)}
+.profile{font-size:10px;border:1px solid var(--line);border-radius:30px;padding:9px 14px;color:var(--gold);display:flex;align-items:center;gap:9px}
+.page{display:none;animation:fade .25s}.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:17px}
+.card-label{font-size:10px;color:var(--muted);margin-bottom:12px}
+.card-number{font-size:29px;font-weight:700}
+.card-small{font-size:10px;color:var(--gold);margin-top:7px}
+.section-title{font-size:14px;margin-bottom:16px}
+.columns{display:grid;grid-template-columns:1.3fr 1fr;gap:15px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:15px}
+.field-full{grid-column:1/-1}
+.task-row,.schedule-row,.homework-row{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid var(--line);font-size:12px}
+.task-row:last-child,.schedule-row:last-child,.homework-row:last-child{border:0}
+.delete{margin-left:auto;background:none;border:0;color:#777;font-size:17px}
+.delete:hover{color:var(--red)}
+.done{text-decoration:line-through;color:var(--muted)}
+.empty{color:var(--muted);font-size:11px;padding:15px 0}
+.badge{font-size:9px;padding:5px 8px;border-radius:20px;background:#302c21;color:var(--gold);white-space:nowrap}
+.badge.red{background:#362522;color:#df9385}.badge.green{background:#253025;color:#a3c69a}
+.progress{height:5px;background:#34342e;border-radius:10px;overflow:hidden;margin-top:12px}
+.progress div{height:100%;background:var(--gold);transition:.3s}
+.day-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:11px}
+.day-title{font-size:12px;color:var(--gold);font-weight:700;letter-spacing:1px;margin-bottom:11px}
+.subject{font-size:11px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--cream)}
+.subject:last-child{border:0}
+.subject small{color:var(--muted);display:block;font-size:9px;margin-top:3px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.muted{color:var(--muted);font-size:10px}
+.inline-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.score-big{font-family:'Playfair Display',serif;font-size:38px;color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:11px}
+td,th{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+footer{text-align:center;color:#62615b;font-size:9px;margin-top:35px}
+@media(max-width:800px){.sidebar{width:180px}.grid{grid-template-columns:repeat(2,1fr)}main{padding:25px 20px}}
+@media(max-width:560px){.app{display:block}.sidebar{width:100%;padding:14px;border:0;border-bottom:1px solid var(--line)}.sidebar .logo{font-size:22px}.nav-title,.sidebar-bottom{display:none}.nav-list{flex-direction:row;overflow-x:auto;gap:4px;margin-top:13px}.nav-btn{white-space:nowrap;width:auto;padding:10px;margin:0}main{padding:25px 15px}.columns,.two-col{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field-full{grid-column:auto}.grid{gap:8px}.card{padding:15px}.card-number{font-size:24px}.topbar{align-items:flex-start}.profile{font-size:9px}}
+</style>
+</head>
+<body>
+<section id="authView" class="auth-wrap">
+  <div class="auth-card">
+    <div class="logo">LIFE.OS</div>
+    <div class="logo-sub">YOUR PERSONAL SYSTEM</div>
+    <h1 id="authTitle">Welcome <span class="gold">back.</span></h1>
+    <p class="subtitle" id="authSubtitle">Sign in to continue to your personal workspace.</p>
+    <form id="authForm">
+      <div class="field hidden" id="nameField"><label>Nama lengkap</label><input id="displayName" autocomplete="name" placeholder="Nama kamu"></div>
+      <div class="field"><label>Email</label><input id="email" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
+      <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Minimal 6 karakter"></div>
+      <button class="primary" style="width:100%" id="authSubmit">LOGIN</button>
+    </form>
+    <div id="authMessage" class="message"></div>
+    <div class="auth-switch"><span id="switchText">Belum punya akun?</span> <button id="switchAuth" type="button">Buat akun</button></div>
+  </div>
+</section>
+
+<div id="appView" class="app hidden">
+<aside class="sidebar">
+  <div class="logo">LIFE.OS</div><div class="logo-sub">YOUR PERSONAL SYSTEM</div>
+  <div class="nav-title">WORKSPACE</div>
+  <div class="nav-list">
+    <button class="nav-btn active" data-page="dashboard">◈ Dashboard</button>
+    <button class="nav-btn" data-page="academic">▤ Academic Hub</button>
+    <button class="nav-btn" data-page="homework">✎ Homework</button>
+    <button class="nav-btn" data-page="grades">◎ Grade Tracker</button>
+    <button class="nav-btn" data-page="report">▥ Report Card</button>
+    <button class="nav-btn" data-page="weekly">▦ Weekly Schedule</button>
+    <button class="nav-btn" data-page="tasks">☑ Tasks</button>
+    <button class="nav-btn" data-page="habits">◇ Habits</button>
+    <button class="nav-btn" data-page="notes">▧ Notes</button>
+  </div>
+  <div class="sidebar-bottom">PERSONAL MANAGEMENT SYSTEM<br><span class="gold">DESIGNED BY EL.</span></div>
+</aside>
+<main>
+  <div class="topbar">
+    <div class="date" id="today"></div>
+    <div class="profile"><span id="profileName">User</span><button class="secondary" id="logoutBtn">Logout</button></div>
+  </div>
+
+  <section class="page active" id="dashboard">
+    <h1>Good day, <span class="gold" id="greetingName">there.</span></h1>
+    <p class="subtitle">Your life, your priorities, your progress.</p>
+    <div class="grid">
+      <div class="card"><div class="card-label">TOTAL HOMEWORK</div><div class="card-number" id="totalHomework">0</div><div class="card-small">All registered assignments</div></div>
+      <div class="card"><div class="card-label">COMPLETED</div><div class="card-number" id="doneHomework">0</div><div class="card-small">Finished homework</div></div>
+      <div class="card"><div class="card-label">UPCOMING</div><div class="card-number" id="upcomingHomework">0</div><div class="card-small">Unfinished assignments</div></div>
+    </div>
+    <div class="columns">
+      <div class="card"><h3 class="section-title">Today's Agenda</h3><div id="todayAgenda"></div></div>
+      <div class="card"><h3 class="section-title">Homework Progress</h3><div style="font-size:29px;font-weight:700" id="progressNumber">0%</div><div class="progress"><div id="homeworkProgress"></div></div><p class="card-small" id="progressText">Start by adding homework.</p><br><h3 class="section-title">Quick Access</h3><button class="primary" data-go="homework">+ Add Homework</button></div>
+    </div>
+    <div class="card"><h3 class="section-title">Academic Snapshot</h3><div class="two-col"><div><div class="muted">Estimated overall score</div><div class="score-big" id="dashAverage">—</div></div><div><div class="muted">Subjects recorded</div><div class="card-number" id="dashSubjects">0</div><div class="card-small">Target score: 95</div></div></div></div>
+    <div class="card"><h3 class="section-title">Upcoming Deadlines</h3><div id="dashboardDeadlines"></div></div>
+  </section>
+
+  <section class="page" id="academic">
+    <h1>Academic <span class="gold">Hub.</span></h1><p class="subtitle">Your academic life, organized in one place.</p>
+    <div class="grid">
+      <div class="card"><div class="card-label">CLASS</div><div class="card-number" style="font-size:22px">My Class</div><div class="card-small">Edit your profile anytime</div></div>
+      <div class="card"><div class="card-label">SCHOOL DAYS</div><div class="card-number">5</div><div class="card-small">Monday — Friday</div></div>
+      <div class="card"><div class="card-label">TARGET SCORE</div><div class="card-number">95</div><div class="card-small">Personal academic target</div></div>
+    </div>
+    <div class="card"><h3 class="section-title">My Weekly Subjects</h3><div id="academicSchedule"></div></div>
+    <div class="card"><h3 class="section-title">My Homework Overview</h3><div id="academicHomework"></div></div>
+  </section>
+
+  <section class="page" id="homework">
+    <h1>Homework <span class="gold">Inbox.</span></h1><p class="subtitle">Add assignments and decide when you want to work on them.</p>
+    <div class="card"><h3 class="section-title">Add New Homework</h3>
+      <form id="homeworkForm"><div class="form-grid">
+        <div class="field-full"><label>Homework / Assignment Name</label><input id="hwName" required placeholder="Example: Math exercise page 45"></div>
+        <div><label>Subject</label><select id="hwSubject" required></select></div>
+        <div><label>Priority</label><select id="hwPriority"><option>Normal</option><option>High</option><option>Urgent</option></select></div>
+        <div><label>Deadline</label><input type="date" id="hwDeadline" required></div>
+        <div><label>Planned Work Date</label><input type="date" id="hwDate" required></div>
+        <div><label>Start Time</label><input type="time" id="hwTime" value="16:00" required></div>
+        <div><label>Estimated Duration (minutes)</label><input type="number" id="hwDuration" min="5" value="60" required></div>
+        <div class="field-full"><label>Additional Notes</label><input id="hwNotes" placeholder="Chapter, page, instructions..."></div>
+      </div><button class="primary">+ Save Homework</button></form>
+    </div>
+    <div class="card"><h3 class="section-title">All Assignments</h3><div id="homeworkList"></div></div>
+  </section>
+
+  <section class="page" id="grades">
+    <h1>Grade <span class="gold">Tracker.</span></h1><p class="subtitle">Record each assessment and track your progress toward 95.</p>
+    <div class="card"><h3 class="section-title">Add a Score</h3>
+      <form id="gradeForm"><div class="form-grid">
+        <div><label>Subject</label><select id="gradeSubject" required></select></div>
+        <div><label>Assessment category</label><select id="gradeCategory"><option value="Harian">Daily Score</option><option value="Tugas">Assignments</option><option value="Proyek">Projects</option><option value="Praktik">Practical Exam</option><option value="UTS">Midterm Exam</option><option value="UAS">Final Exam</option></select></div>
+        <div><label>Assessment name</label><input id="gradeName" required placeholder="Contoh: Ulangan Bab 1"></div>
+        <div><label>Score (0–100)</label><input id="gradeScore" type="number" min="0" max="100" step="0.01" required placeholder="90"></div>
+        <div><label>Date</label><input id="gradeDate" type="date" required></div>
+      </div><button class="primary">+ Save Score</button></form>
+    </div>
+    <div class="card"><h3 class="section-title">Calculation Settings</h3>
+      <div class="form-grid">
+        <div><label>Subject</label><select id="weightSubject"></select></div>
+        <div><label>Calculation method</label><select id="calcMethod"><option value="average">Average — semua nilai setara</option><option value="weighted">Weighted — berdasarkan bobot kategori</option></select></div>
+        <div><label>Daily score weight (%)</label><input id="wHarian" type="number" min="0" max="100" value="30"></div>
+        <div><label>Assignments weight (%)</label><input id="wTugas" type="number" min="0" max="100" value="20"></div>
+        <div><label>Projects weight (%)</label><input id="wProyek" type="number" min="0" max="100" value="0"></div>
+        <div><label>Practical weight (%)</label><input id="wPraktik" type="number" min="0" max="100" value="0"></div>
+        <div><label>Midterm weight (%)</label><input id="wUTS" type="number" min="0" max="100" value="20"></div>
+        <div><label>Final exam weight (%)</label><input id="wUAS" type="number" min="0" max="100" value="30"></div>
+      </div>
+      <p class="muted" id="weightInfo">Total bobot harus 100% untuk memakai Weighted.</p>
+      <div class="inline-actions"><button class="primary" id="saveWeightBtn" type="button">Save calculation settings</button><button class="secondary" id="resetWeightBtn" type="button">Reset weights</button></div>
+    </div>
+    <div class="card"><h3 class="section-title">My Scores</h3><div id="gradeList"></div></div>
+  </section>
+
+  <section class="page" id="report">
+    <h1>Report <span class="gold">Card.</span></h1><p class="subtitle">A personal estimate based on scores you have entered. Official report scores may use different school rules.</p>
+    <div class="card"><div class="muted">Estimated overall average</div><div class="score-big" id="overallAverage">—</div><div class="muted">Target: 95 · <span id="targetStatus">Add scores to begin.</span></div></div>
+    <div class="card"><h3 class="section-title">Subject Performance</h3><div id="reportSubjects"></div></div>
+  </section>
+
+  <section class="page" id="weekly">
+    <h1>Weekly <span class="gold">Schedule.</span></h1><p class="subtitle">Your recurring school timetable and planned homework.</p>
+    <div class="card"><h3 class="section-title">School Timetable — Every Week</h3><div id="weeklySchedule"></div></div>
+    <div class="card"><h3 class="section-title">My Planned Homework</h3><div id="weeklyHomework"></div></div>
+  </section>
+
+  <section class="page" id="tasks">
+    <h1>Personal <span class="gold">Tasks.</span></h1><p class="subtitle">Manage your activities outside school.</p>
+    <div class="card"><form id="taskForm"><input id="taskInput" placeholder="Add a personal task..." required><button class="primary" style="margin-top:10px">+ Add</button></form><div id="taskList"></div></div>
+  </section>
+  <section class="page" id="habits">
+    <h1>Habit <span class="gold">Tracker.</span></h1><p class="subtitle">Small habits. Meaningful changes.</p>
+    <div class="card"><form id="habitForm"><input id="habitInput" placeholder="Add a daily habit..." required><button class="primary" style="margin-top:10px">+ Add</button></form><div id="habitList"></div></div>
+  </section>
+  <section class="page" id="notes">
+    <h1>My <span class="gold">Notes.</span></h1><p class="subtitle">A little space for all your thoughts.</p>
+    <div class="card"><textarea id="notesInput" placeholder="Write your ideas, reminders, or plans..."></textarea><p class="card-small" id="noteStatus">Notes sync automatically.</p></div>
+  </section>
+  <footer>LIFE.OS © 2026 — YOUR PERSONAL ACADEMIC SYSTEM.</footer>
+</main>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+  // Import the functions you need from the SDKs you needimport { initializeApp }
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyCZZfLdsAaRmcoEjn2md4v0aaybFqfhPOQ",
+    authDomain: "life-os-cd248.firebaseapp.com",
+    projectId: "life-os-cd248",
+    storageBucket: "life-os-cd248.firebasestorage.app",
+    messagingSenderId: "542253526754",
+    appId: "1:542253526754:web:c00cc95228b8b29051b8bb"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+
+const configReady = Object.values(firebaseConfig).every(v => v && !String(v).startsWith("GANTI_"));
+const authView=document.getElementById("authView"), appView=document.getElementById("appView");
+const authForm=document.getElementById("authForm"), authMessage=document.getElementById("authMessage");
+const authTitle=document.getElementById("authTitle"), authSubtitle=document.getElementById("authSubtitle");
+const authSubmit=document.getElementById("authSubmit"), nameField=document.getElementById("nameField");
+const switchAuth=document.getElementById("switchAuth"), switchText=document.getElementById("switchText");
+let isRegister=false, auth, db, currentUser=null, unsubscribe=null, saveTimer=null, loadingData=false;
+let data={homework:[],tasks:[],habits:[],grades:[],weights:{},notes:"",profile:{className:""}};
+
+const subjects={
+ "Senin":["Teknik Komputer & Jaringan","Matematika"],
+ "Selasa":["Teknik Komputer & Jaringan","Koding & Kecerdasan Artifisial"],
+ "Rabu":["Koding & Kecerdasan Artifisial","Kreativitas, Inovasi & Kewirausahaan","Numerasi","Bahasa Inggris"],
+ "Kamis":["Budi Pekerti Islam (BPI)","Bimbingan Konseling","PJOK","Pendidikan Pancasila","Bahasa Indonesia","Pendidikan Agama"],
+ "Jumat":["Management Class","Eksplorasi / CTO"]
+};
+const allSubjects=[...new Set(Object.values(subjects).flat())];
+const dayNames=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const $=id=>document.getElementById(id);
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>s?new Date(s+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}):"-";
+function showMessage(msg){authMessage.textContent=msg}
+function authMode(register){isRegister=register;nameField.classList.toggle("hidden",!register);authTitle.innerHTML=register?'Create your <span class="gold">account.</span>':'Welcome <span class="gold">back.</span>';authSubtitle.textContent=register?"Buat ruang belajar pribadi kamu.":"Sign in to continue to your personal workspace.";authSubmit.textContent=register?"CREATE ACCOUNT":"LOGIN";switchText.textContent=register?"Sudah punya akun?":"Belum punya akun?";switchAuth.textContent=register?"Login":"Buat akun";$("password").autocomplete=register?"new-password":"current-password";showMessage("")}
+switchAuth.addEventListener("click",()=>authMode(!isRegister));
+if(!configReady){showMessage("Firebase belum dikonfigurasi. Ikuti README.txt untuk memasukkan Firebase config sebelum login.");}
+else{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,user=>{if(user){currentUser=user;startWorkspace(user)}else{currentUser=null;if(unsubscribe){unsubscribe();unsubscribe=null}appView.classList.add("hidden");authView.classList.remove("hidden")}})}
+
+authForm.addEventListener("submit",async e=>{
+ e.preventDefault();if(!configReady){showMessage("Isi Firebase config terlebih dahulu. Lihat README.txt.");return}
+ authSubmit.disabled=true;showMessage("");
+ try{
+  const email=$("email").value.trim(),password=$("password").value;
+  if(isRegister){const name=$("displayName").value.trim();if(!name)throw new Error("Masukkan nama lengkap.");const cred=await createUserWithEmailAndPassword(auth,email,password);await updateProfile(cred.user,{displayName:name});await setDoc(doc(db,"users",cred.user.uid),{displayName:name,email:email,createdAt:serverTimestamp()});}
+  else{await signInWithEmailAndPassword(auth,email,password)}
+ }catch(err){showMessage(friendlyError(err))}
+ finally{authSubmit.disabled=false}
+});
+function friendlyError(err){const map={"auth/email-already-in-use":"Email sudah digunakan.","auth/invalid-email":"Format email tidak valid.","auth/weak-password":"Password minimal 6 karakter.","auth/invalid-credential":"Email atau password salah.","auth/user-not-found":"Akun tidak ditemukan.","auth/wrong-password":"Password salah.","permission-denied":"Akses ditolak. Periksa Firestore Security Rules."};return map[err.code]||err.message||"Terjadi kesalahan."}
+
+async function startWorkspace(user){
+ authView.classList.add("hidden");appView.classList.remove("hidden");
+ const name=user.displayName||user.email.split("@")[0];$("profileName").textContent=name;$("greetingName").textContent=name.split(" ")[0]+".";
+ $("today").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ fillSubjectSelects();
+ const dataRef=doc(db,"users",user.uid,"appData","main");
+ try{
+  const snap=await getDoc(dataRef);if(!snap.exists())await setDoc(dataRef,{homework:[],tasks:[],habits:[],grades:[],weights:{},notes:"",profile:{},updatedAt:serverTimestamp()});
+  if(unsubscribe)unsubscribe();
+  unsubscribe=onSnapshot(dataRef,s=>{if(!s.exists())return;loadingData=true;const v=s.data();data={homework:v.homework||[],tasks:v.tasks||[],habits:v.habits||[],grades:v.grades||[],weights:v.weights||{},notes:v.notes||"",profile:v.profile||{}};$("notesInput").value=data.notes;render();loadingData=false;},err=>alert("Gagal memuat data: "+err.message));
+ }catch(err){alert("Tidak bisa membuka data. Periksa Firestore Rules: "+err.message)}
+}
+function queueSave(){if(!currentUser||loadingData)return;clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{try{await setDoc(doc(db,"users",currentUser.uid,"appData","main"),{...data,updatedAt:serverTimestamp()})}catch(e){alert("Gagal menyimpan ke cloud: "+e.message)}},450)}
+$("logoutBtn").addEventListener("click",async()=>{if(unsubscribe){unsubscribe();unsubscribe=null}await signOut(auth)});
+function fillSubjectSelects(){["hwSubject","gradeSubject","weightSubject"].forEach(id=>{const el=$(id);el.innerHTML=allSubjects.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join("")})}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+function go(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===id));render()}
+$("hwDate").value=todayISO();$("hwDeadline").value=todayISO();$("gradeDate").value=todayISO();
+$("homeworkForm").addEventListener("submit",e=>{e.preventDefault();const deadline=$("hwDeadline").value,planned=$("hwDate").value;if(deadline<todayISO())return alert("Deadline tidak boleh di tanggal yang sudah lewat.");if(planned>deadline)return alert("Tanggal pengerjaan sebaiknya tidak melewati deadline.");data.homework.push({id:crypto.randomUUID(),name:$("hwName").value.trim(),subject:$("hwSubject").value,priority:$("hwPriority").value,deadline,planned,time:$("hwTime").value,duration:Number($("hwDuration").value),notes:$("hwNotes").value.trim(),done:false});e.target.reset();$("hwDate").value=todayISO();$("hwDeadline").value=todayISO();$("hwTime").value="16:00";$("hwDuration").value="60";queueSave();render()});
+function toggleHomework(id){data.homework=data.homework.map(h=>h.id===id?{...h,done:!h.done}:h);queueSave();render()}
+function deleteHomework(id){if(confirm("Hapus tugas ini?")){data.homework=data.homework.filter(h=>h.id!==id);queueSave();render()}}
+function priorityBadge(p){return p==="Urgent"?'<span class="badge red">URGENT</span>':p==="High"?'<span class="badge">HIGH</span>':'<span class="badge green">NORMAL</span>'}
+function homeworkHTML(h){const late=!h.done&&h.deadline<todayISO();return `<div class="homework-row"><input type="checkbox" ${h.done?"checked":""} data-toggle-hw="${h.id}"><div style="flex:1;min-width:0"><div class="${h.done?"done":""}" style="font-weight:600">${esc(h.name)}</div><div class="muted">${esc(h.subject)} · Deadline ${fmt(h.deadline)}</div><div class="muted">Rencana: ${fmt(h.planned)} · ${esc(h.time)} · ${h.duration} menit</div>${h.notes?`<div class="muted">${esc(h.notes)}</div>`:""}${late?'<div style="color:var(--red);font-size:10px">Deadline terlewat!</div>':""}</div>${priorityBadge(h.priority)}<button class="delete" data-delete-hw="${h.id}">×</button></div>`}
+$("taskForm").addEventListener("submit",e=>{e.preventDefault();data.tasks.push({id:crypto.randomUUID(),name:$("taskInput").value.trim(),done:false});$("taskInput").value="";queueSave();render()});
+$("habitForm").addEventListener("submit",e=>{e.preventDefault();data.habits.push({id:crypto.randomUUID(),name:$("habitInput").value.trim(),done:false});$("habitInput").value="";queueSave();render()});
+$("gradeForm").addEventListener("submit",e=>{e.preventDefault();const score=Number($("gradeScore").value);if(score<0||score>100)return alert("Nilai harus antara 0 sampai 100.");data.grades.push({id:crypto.randomUUID(),subject:$("gradeSubject").value,category:$("gradeCategory").value,name:$("gradeName").value.trim(),score,date:$("gradeDate").value});e.target.reset();$("gradeDate").value=todayISO();queueSave();render()});
+$("gradeList").addEventListener("click",e=>{const b=e.target.closest("[data-delete-grade]");if(b&&confirm("Hapus nilai ini?")){data.grades=data.grades.filter(g=>g.id!==b.dataset.deleteGrade);queueSave();render()}});
+$("weightSubject").addEventListener("change",loadWeightForm);
+$("calcMethod").addEventListener("change",()=>{$("weightInfo").textContent=$("calcMethod").value==="weighted"?"Weighted aktif jika total bobot tepat 100%.":"Average menghitung seluruh nilai setara."});
+function weightDefaults(){return {method:"average",Harian:30,Tugas:20,Proyek:0,Praktik:0,UTS:20,UAS:30}}
+function loadWeightForm(){const w=data.weights[$("weightSubject").value]||weightDefaults();$("calcMethod").value=w.method||"average";["Harian","Tugas","Proyek","Praktik","UTS","UAS"].forEach(k=>$("w"+k).value=w[k]??0);$("weightInfo").textContent="Total bobot: "+["Harian","Tugas","Proyek","Praktik","UTS","UAS"].reduce((s,k)=>s+Number($("w"+k).value||0),0)+"%"}
+$("saveWeightBtn").addEventListener("click",()=>{const keys=["Harian","Tugas","Proyek","Praktik","UTS","UAS"],w={method:$("calcMethod").value};keys.forEach(k=>w[k]=Number($("w"+k).value));const total=keys.reduce((s,k)=>s+w[k],0);if(w.method==="weighted"&&total!==100)return alert("Total bobot Weighted harus tepat 100%. Saat ini "+total+"%.");data.weights[$("weightSubject").value]=w;queueSave();render();alert("Pengaturan perhitungan disimpan.")});
+$("resetWeightBtn").addEventListener("click",()=>{data.weights[$("weightSubject").value]=weightDefaults();loadWeightForm();queueSave()});
+$("notesInput").addEventListener("input",()=>{data.notes=$("notesInput").value;$("noteStatus").textContent="Saving to cloud...";queueSave();setTimeout(()=>$("noteStatus").textContent="Notes sync automatically.",700)});
+function subjectAverage(subject){const list=data.grades.filter(g=>g.subject===subject);if(!list.length)return null;const w=data.weights[subject]||weightDefaults();if(w.method!=="weighted")return list.reduce((s,g)=>s+g.score,0)/list.length;let total=0,used=0;for(const cat of ["Harian","Tugas","Proyek","Praktik","UTS","UAS"]){const catList=list.filter(g=>g.category===cat);if(catList.length&&w[cat]>0){const avg=catList.reduce((s,g)=>s+g.score,0)/catList.length;total+=avg*w[cat];used+=w[cat]}}return used?total/used:null}
+function scheduleHTML(){return Object.entries(subjects).map(([day,items])=>`<div class="day-card"><div class="day-title">${day.toUpperCase()}</div>${items.map((s,i)=>`<div class="subject"><span class="muted">${String(i+1).padStart(2,"0")}</span> ${esc(s)}</div>`).join("")}${day==="Jumat"?'<div class="card-small">School Activities Day</div>':""}</div>`).join("")}
+function todaySchool(){const day=dayNames[new Date().getDay()];if(day==="Sabtu"||day==="Minggu")return '<p class="empty">Tidak ada jadwal sekolah hari ini. Waktu untuk agenda pribadi!</p>';return `<div class="muted" style="color:var(--gold);margin-bottom:10px">${day} · 07.00–15.00</div>${(subjects[day]||[]).map((s,i)=>`<div class="schedule-row">${i+1}. ${esc(s)}</div>`).join("")}<div class="muted">Urutan pelajaran. Jam per mata pelajaran belum ditentukan.</div>`}
+function render(){
+ const hw=data.homework,total=hw.length,done=hw.filter(h=>h.done).length,pending=hw.filter(h=>!h.done),upcoming=pending.filter(h=>h.deadline>=todayISO()).length,percent=total?Math.round(done/total*100):0;
+ $("totalHomework").textContent=total;$("doneHomework").textContent=done;$("upcomingHomework").textContent=upcoming;$("progressNumber").textContent=percent+"%";$("homeworkProgress").style.width=percent+"%";$("progressText").textContent=`${done} dari ${total} tugas sudah selesai.`;
+ const todayTasks=hw.filter(h=>h.planned===todayISO()&&!h.done).sort((a,b)=>a.time.localeCompare(b.time));
+ $("todayAgenda").innerHTML=todaySchool()+'<div class="section-title" style="margin-top:18px">Homework planned today</div>'+(todayTasks.length?todayTasks.map(h=>`<div class="schedule-row"><span class="gold">${esc(h.time)}</span><span style="flex:1">${esc(h.name)}</span><input type="checkbox" data-toggle-hw="${h.id}"></div>`).join(""):'<p class="empty">Tidak ada PR terjadwal hari ini.</p>');
+ $("dashboardDeadlines").innerHTML=pending.length?pending.slice().sort((a,b)=>a.deadline.localeCompare(b.deadline)).slice(0,5).map(h=>`<div class="schedule-row"><div style="flex:1">${esc(h.name)}<div class="muted">${esc(h.subject)}</div></div><span class="badge">${fmt(h.deadline)}</span></div>`).join(""):'<p class="empty">Belum ada deadline.</p>';
+ $("homeworkList").innerHTML=hw.length?hw.slice().sort((a,b)=>a.deadline.localeCompare(b.deadline)).map(homeworkHTML).join(""):'<p class="empty">Belum ada PR.</p>';
+ $("academicSchedule").innerHTML=scheduleHTML();$("weeklySchedule").innerHTML=scheduleHTML();
+ $("academicHomework").innerHTML=pending.length?pending.map(h=>`<div class="schedule-row"><span style="flex:1">${esc(h.name)}</span><span class="badge">${fmt(h.deadline)}</span></div>`).join(""):'<p class="empty">Belum ada PR.</p>';
+ $("weeklyHomework").innerHTML=pending.length?pending.slice().sort((a,b)=>a.planned.localeCompare(b.planned)||a.time.localeCompare(b.time)).map(h=>`<div class="schedule-row"><div style="flex:1">${esc(h.name)}<div class="muted">${fmt(h.planned)} · ${esc(h.time)}</div></div>${priorityBadge(h.priority)}</div>`).join(""):'<p class="empty">Belum ada PR terjadwal.</p>';
+ $("taskList").innerHTML=data.tasks.length?data.tasks.map(t=>`<div class="task-row"><input type="checkbox" data-toggle-task="${t.id}" ${t.done?"checked":""}><span class="${t.done?"done":""}" style="flex:1">${esc(t.name)}</span><button class="delete" data-delete-task="${t.id}">×</button></div>`).join(""):'<p class="empty">Belum ada personal task.</p>';
+ $("habitList").innerHTML=data.habits.length?data.habits.map(h=>`<div class="task-row"><input type="checkbox" data-toggle-habit="${h.id}" ${h.done?"checked":""}><span class="${h.done?"done":""}" style="flex:1">${esc(h.name)}</span><button class="delete" data-delete-habit="${h.id}">×</button></div>`).join(""):'<p class="empty">Tambahkan kebiasaan harianmu.</p>';
+ const gradeRows=data.grades.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(g=>`<tr><td>${esc(g.subject)}</td><td>${esc(g.name)}</td><td>${esc(g.category)}</td><td>${g.score}</td><td>${fmt(g.date)}</td><td><button class="delete" data-delete-grade="${g.id}">×</button></td></tr>`).join("");
+ $("gradeList").innerHTML=gradeRows?`<div style="overflow-x:auto"><table><thead><tr><th>Subject</th><th>Assessment</th><th>Category</th><th>Score</th><th>Date</th><th></th></tr></thead><tbody>${gradeRows}</tbody></table></div>`:'<p class="empty">Belum ada nilai. Tambahkan nilai pertamamu.</p>';
+ const subjectsWithGrades=allSubjects.map(s=>({subject:s,avg:subjectAverage(s)})).filter(x=>x.avg!==null);
+ const overall=subjectsWithGrades.length?subjectsWithGrades.reduce((s,x)=>s+x.avg,0)/subjectsWithGrades.length:null;
+ $("dashAverage").textContent=overall===null?"—":overall.toFixed(2);$("dashSubjects").textContent=subjectsWithGrades.length;$("overallAverage").textContent=overall===null?"—":overall.toFixed(2);$("targetStatus").textContent=overall===null?"Add scores to begin.":overall>=95?"Target 95 tercapai.":"Masih perlu ditingkatkan untuk mencapai 95.";
+ $("reportSubjects").innerHTML=subjectsWithGrades.length?subjectsWithGrades.map(x=>`<div style="margin:15px 0"><div class="schedule-row" style="justify-content:space-between"><span>${esc(x.subject)}</span><strong style="color:${x.avg>=95?'var(--green)':'var(--gold)'}">${x.avg.toFixed(2)}</strong></div><div class="progress"><div style="width:${Math.min(100,x.avg)}%"></div></div><div class="muted">${x.avg>=95?"Target tercapai":"Belum mencapai target 95"}</div></div>`).join(""):'<p class="empty">Belum ada data nilai untuk ditampilkan.</p>';
+ loadWeightForm();
+}
+document.addEventListener("change",e=>{
+ const el=e.target;
+ if(el.dataset.toggleHw){toggleHomework(el.dataset.toggleHw)}
+ if(el.dataset.toggleTask){data.tasks=data.tasks.map(t=>t.id===el.dataset.toggleTask?{...t,done:el.checked}:t);queueSave();render()}
+ if(el.dataset.toggleHabit){data.habits=data.habits.map(h=>h.id===el.dataset.toggleHabit?{...h,done:el.checked}:h);queueSave();render()}
+});
+document.addEventListener("click",e=>{
+ const el=e.target;
+ if(el.dataset.deleteHw)deleteHomework(el.dataset.deleteHw);
+ if(el.dataset.deleteTask){data.tasks=data.tasks.filter(t=>t.id!==el.dataset.deleteTask);queueSave();render()}
+ if(el.dataset.deleteHabit){data.habits=data.habits.filter(h=>h.id!==el.dataset.deleteHabit);queueSave();render()}
+});
+</script>
+<script>
+if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error))}
+</script>
+</body>
+</html>
